@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pumping Lemma Visual Proof Tool</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ====== HEADER ====== -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">&#8734;</span>
+        <span class="logo-text">Pumping Lemma</span>
+        <span class="logo-sub">Visual Proof Tool</span>
+      </div>
+      <p class="header-desc">Visualize why certain languages are not regular or context-free</p>
+    </div>
+  </header>
+
+  <!-- ====== MAIN ====== -->
+  <main class="main-container">
+
+    <!-- ===== PANEL 1: INPUT ===== -->
+    <section class="card" id="input-panel">
+      <div class="card-header">
+        <span class="step-badge">1</span>
+        <h2>Configure Proof</h2>
+      </div>
+      <div class="card-body">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="language-select">Predefined Language</label>
+            <select id="language-select">
+              <option value="anbn">L = { aⁿbⁿ | n ≥ 1 } — not regular</option>
+              <option value="anbncn">L = { aⁿbⁿcⁿ | n ≥ 1 } — not CFL</option>
+              <option value="prime">L = { aᵖ | p is prime } — not regular</option>
+              <option value="anbn2">L = { aⁿb²ⁿ | n ≥ 1 } — not regular</option>
+              <option value="wwR">L = { wwᴿ | w ∈ {a,b}* } — not regular</option>
+              <option value="anbncndn">L = { aⁿbⁿcⁿdⁿ | n ≥ 1 } — not CFL</option>
+              <option value="anbmcndm">L = { aⁿbᵐcⁿdᵐ | n,m ≥ 1 } — not CFL</option>
+              <option value="ww">L = { ww | w ∈ {a,b}* } — not CFL</option>
+              <option value="anbncmdm">L = { aⁿbⁿcᵐdᵐ | n ≠ m } — not CFL</option>
+              <option value="anbncndnen">L = { aⁿbⁿcⁿdⁿeⁿ | n ≥ 1 } — not CFL</option>
+              <option value="anbnc">L = { aⁿbⁿc | n ≥ 1 } — not regular</option>
+              <option value="anbnaN">L = { aⁿbⁿaⁿ | n ≥ 1 } — not regular</option>
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="lemma-select">Pumping Lemma Type</label>
+            <select id="lemma-select">
+              <option value="regular">Regular Languages</option>
+              <option value="cfl">Context-Free Languages (CFL)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="pump-length">Pumping Length p</label>
+            <div class="range-row">
+              <input type="range" id="pump-length" min="3" max="10" value="5" step="1" />
+              <span class="range-val" id="pump-length-val">5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validation error message -->
+        <div class="alert-box hidden" id="lemma-mismatch-alert">
+          ⚠️ <strong>Selected lemma type does not match the language.</strong>
+          Please choose the correct pumping lemma for this language.
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" id="btn-generate">&#9654; Generate Test String</button>
+          <button class="btn btn-accent" id="btn-run" disabled>&#8635; Run Pumping Simulation</button>
+          <button class="btn btn-ghost" id="btn-reset">&#8635; Reset</button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===== PANEL 2: GENERATED STRING ===== -->
+    <section class="card hidden" id="string-panel">
+      <div class="card-header">
+        <span class="step-badge">2</span>
+        <h2>Generated String</h2>
+      </div>
+      <div class="card-body">
+        <div class="info-row">
+          <div class="info-chip" id="lang-chip"></div>
+          <div class="info-chip" id="lemma-chip"></div>
+          <div class="info-chip" id="length-chip"></div>
+        </div>
+        <div class="string-display" id="string-display"></div>
+        <p class="string-note" id="string-note"></p>
+      </div>
+    </section>
+
+    <!-- ===== PANEL 3: SPLIT VISUALIZATION ===== -->
+    <section class="card hidden" id="split-panel">
+      <div class="card-header">
+        <span class="step-badge">3</span>
+        <h2>String Decomposition</h2>
+      </div>
+      <div class="card-body">
+
+        <!-- Legend -->
+        <div class="legend" id="split-legend"></div>
+
+        <!-- Visual split bar -->
+        <div class="split-bar-container">
+          <div class="split-bar" id="split-bar"></div>
+        </div>
+
+        <!-- Parts table -->
+        <table class="parts-table" id="parts-table">
+          <thead id="parts-thead"></thead>
+          <tbody id="parts-tbody"></tbody>
+        </table>
+
+        <!-- Lemma conditions -->
+        <div class="conditions-box" id="conditions-box"></div>
+
+      </div>
+    </section>
+
+    <!-- ===== PANEL 4: PUMPING SIMULATION ===== -->
+    <section class="card hidden" id="pump-panel">
+      <div class="card-header">
+        <span class="step-badge">4</span>
+        <h2>Pumping Simulation</h2>
+      </div>
+      <div class="card-body">
+
+        <div class="pump-tabs">
+          <button class="pump-tab active" data-i="0">i = 0 (deflate)</button>
+          <button class="pump-tab" data-i="1">i = 1 (original)</button>
+          <button class="pump-tab" data-i="2">i = 2 (inflate)</button>
+          <button class="pump-tab" data-i="3">i = 3 (triple)</button>
+        </div>
+
+        <div id="pump-results"></div>
+
+      </div>
+    </section>
+
+    <!-- ===== PANEL 5: CONCLUSION ===== -->
+    <section class="card hidden" id="conclusion-panel">
+      <div class="card-header">
+        <span class="step-badge">5</span>
+        <h2>Conclusion</h2>
+      </div>
+      <div class="card-body">
+        <div id="conclusion-content"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>Pumping Lemma Visual Proof Tool &mdash; Built for CS Theory Education</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="utils.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
